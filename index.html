@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Certification Refresh Tracker (Demo)</title>
+<style>
+:root{--paper:#F6F5F1;--surface:#fff;--ink:#1C1F23;--muted:#545B64;--line:#D9D6CE;--soft:#ECEAE4;--accent:#1F4E8C;--accentSoft:#E8EEF7;
+--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 var(--sans)}
+.wrap{max-width:1320px;margin:0 auto;padding:20px 16px 80px}
+header{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+h1{margin:2px 0 4px;font-size:26px}.sub{font-size:13px;color:var(--muted)}
+.demo{display:inline-block;font-size:12px;font-weight:600;color:#7A4300;background:#FFF1D6;padding:2px 8px;border-radius:3px;margin-left:8px;vertical-align:middle}
+button,select,input{font:inherit;font-size:14px}
+.btn{height:36px;padding:0 14px;border-radius:4px;border:1px solid var(--accent);background:#fff;color:var(--accent);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn.primary{background:var(--accent);color:#fff}.btn.plain{border-color:var(--line);color:var(--ink);font-weight:500}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+nav{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{border:none;background:none;padding:10px 12px;font-size:15px;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px;cursor:pointer;white-space:nowrap}
+.tab.on{color:var(--ink);font-weight:700;border-bottom-color:var(--accent)}
+.pill{margin-left:8px;font-size:12px;font-weight:600;padding:1px 7px;border-radius:10px;background:var(--soft)}.tab.on .pill{background:var(--accent);color:#fff}
+.note{font-size:13px;color:var(--muted);margin:10px 0 12px}
+.summary{display:flex;flex-wrap:wrap;border-top:2px solid var(--ink);border-bottom:1px solid var(--line);background:var(--surface)}
+.tile{flex:1 1 130px;min-width:120px;padding:12px 14px;border:none;border-right:1px solid var(--line);background:transparent;text-align:left;color:var(--ink)}
+button.tile{cursor:pointer}.tile .k{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center}.tile .v{font-size:26px;font-weight:700}
+.sw{width:10px;height:10px;border-radius:2px;display:inline-block}
+.bar{display:flex;height:6px;background:var(--soft);border-radius:3px;overflow:hidden;margin:4px 0 6px}
+.shift{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:14px}
+.chip{height:34px;padding:0 12px;border-radius:4px;border:1px solid var(--line);background:#fff;font-weight:600;cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end;padding:12px 0 14px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);min-width:0}
+.f select,.f input{height:34px;padding:0 8px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink);min-width:0}
+.bulk{display:none;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 12px;background:var(--accentSoft);border:1px solid #9DB4D6;border-bottom:none}
+.tablewrap{overflow:auto;max-height:64vh;border:1px solid var(--line);background:#fff}
+table{border-collapse:collapse;width:100%;min-width:1000px}
+th{text-align:left;font-size:12px;font-weight:600;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--ink);background:var(--paper);position:sticky;top:0;white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--soft);white-space:nowrap;vertical-align:middle}
+tr.sel{background:var(--accentSoft)}.mono{font-family:var(--mono)}.small{font-size:12px;color:var(--muted)}
+.flag{display:inline-block;min-width:74px;text-align:center;padding:3px 8px;border-radius:3px;font-weight:700;font-size:13px}
+.st{height:30px;padding:0 6px;border-radius:4px;font-size:13px;font-weight:600}
+.empty{padding:48px 16px;text-align:center;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);max-width:calc(100vw - 32px);background:var(--ink);color:#fff;border-radius:6px;padding:10px 14px;display:none;gap:14px;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.18);z-index:10}
+.toast.err{background:#9F1C12}.toast button{background:none;border:1px solid #fff;color:#fff;border-radius:4px;padding:3px 10px;font-weight:600;cursor:pointer}
+.modal{position:fixed;inset:0;background:rgba(28,31,35,.45);display:none;align-items:flex-start;justify-content:center;padding:5vh 12px;z-index:20;overflow:auto}
+.card{background:#fff;width:min(760px,100%);border-radius:6px;border:1px solid var(--line)}
+.card h2{margin:0;font-size:18px}.card .hd{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}
+.card .bd{padding:16px;display:grid;gap:12px}
+pre{margin:0;max-height:46vh;overflow:auto;background:#1C1F23;color:#E8E6E1;padding:12px;border-radius:4px;font:12px/1.5 var(--mono);white-space:pre-wrap}
+footer{margin-top:24px;font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <div class="sub">Learning team · Demo with fictional data</div>
+    <h1>Certification Refresh Tracker <span class="demo">Demo</span></h1>
+    <div class="sub" id="meta"></div>
+  </div>
+  <div class="actions">
+    <button class="btn" id="alertBtn">Generate team alert</button>
+    <button class="btn plain" id="sampleBtn">Download sample CSV</button>
+    <button class="btn primary" id="uploadBtn">Upload roster CSV</button>
+    <input type="file" id="file" accept=".csv,text/csv" hidden>
+  </div>
+</header>
+
+<nav>
+  <button class="tab on" data-tab="due">Needs refresher now<span class="pill" id="cDue">0</span></button>
+  <button class="tab" data-tab="soon">Coming up in 14 days<span class="pill" id="cSoon">0</span></button>
+</nav>
+<p class="note" id="tabNote"></p>
+<section class="summary" id="summary"></section>
+
+<div class="shift" id="shifts"></div>
+<div class="filters">
+  <label class="f">Team lead<select id="fLead"></select></label>
+  <label class="f">Team<select id="fTeam"></select></label>
+  <label class="f">Certification<select id="fCert"></select></label>
+  <label class="f">Status<select id="fStatus"></select></label>
+  <label class="f">Search name or ID<input id="fQ" placeholder="e.g. E10234"></label>
+  <button class="btn plain" id="exportBtn" style="height:34px">Export list</button>
+</div>
+
+<div class="bulk" id="bulk">
+  <strong id="bulkN"></strong>
+  <label class="small" style="display:flex;gap:6px;align-items:center">Set status to <select id="bulkSt" class="st"></select></label>
+  <button class="btn primary" id="bulkApply" style="height:30px">Apply</button>
+  <button class="btn plain" id="bulkClear" style="height:30px">Clear selection</button>
+</div>
+<div id="table"></div>
+<div class="small" id="count" style="margin-top:8px"></div>
+
+<footer>All names, IDs and teams are fictional and generated in your browser. Statuses are saved in this browser only (localStorage). <button class="btn plain" id="resetBtn" style="height:26px;font-size:12px">Reset demo</button></footer>
+</div>
+
+<div class="toast" id="toast"><span id="toastT"></span><button id="toastUndo">Undo</button></div>
+
+<div class="modal" id="modal"><div class="card">
+  <div class="hd"><div><h2>Team alert</h2><div class="small">Urgent open items (lost or 14 days or less), grouped by team lead. Copy it into your team chat.</div></div>
+  <button class="btn plain" id="mClose" style="height:30px">Close</button></div>
+  <div class="bd"><pre id="alertText"></pre>
+  <div class="actions" style="justify-content:flex-end"><button class="btn primary" id="copyBtn">Copy to clipboard</button></div></div>
+</div></div>
+
+<script>
+// Safe storage: falls back to memory when the browser blocks localStorage (e.g. sandboxed previews).
+const store = (() => { const mem = {}; let ls = null;
+  try { ls = window.localStorage; const t = '__t'; ls.setItem(t, t); ls.removeItem(t); } catch { ls = null; }
+  return { getItem: k => { try { return ls ? ls.getItem(k) : (k in mem ? mem[k] : null); } catch { return k in mem ? mem[k] : null; } },
+           setItem: (k, v) => { try { ls ? ls.setItem(k, v) : (mem[k] = String(v)); } catch { mem[k] = String(v); } },
+           removeItem: k => { try { ls ? ls.removeItem(k) : delete mem[k]; } catch { delete mem[k]; } } }; })();
+
+// ---------- Rules ----------
+// Refresher needed after REFRESH_AT days without using a certification; certification lost at LOST_AT.
+// One certification has a shorter window to show per-certification rules.
+const RULES = { default: { refreshAt: 90, lostAt: 180 }, 'Hazmat Handling': { refreshAt: 80, lostAt: 90 } };
+const rule = c => RULES[c] || RULES.default;
+const SOON = 14, URGENT = 14;
+const STATUS = { not_sent: 'Not sent', sent: 'Sent to refresher', in_progress: 'In progress', completed: 'Completed' };
+const STATUS_ORDER = Object.keys(STATUS);
+const STATUS_COLOR = { not_sent: ['#1C1F23', '#fff', '#BDB8AD'], sent: ['#1F4E8C', '#E8EEF7', '#9DB4D6'], in_progress: ['#6B3FA0', '#F1EAFA', '#C3AEE0'], completed: ['#0F5E33', '#E5F3EA', '#9CCBAE'] };
+const URG = { lost: ['#fff', '#1C1F23', 'Already lost'], red: ['#9F1C12', '#FDECEA', '14 days or less'], amber: ['#7A4300', '#FFF1D6', '15–30 days'], green: ['#0F5E33', '#E5F3EA', 'More than 30 days'] };
+const SHIFTS = ['Day', 'Night', 'Flex'];
+const DAY = 86400000;
+const today = (() => { const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); })();
+const iso = d => d.toISOString().slice(0, 10);
+const parseDate = s => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; };
+const fmt = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+const keyOf = r => `${r.id}|${r.cert}`;
+
+function enrich(r) {
+  if ((r.status || '').toLowerCase() !== 'active') return null;
+  const last = parseDate(r.lastUsed); if (!last) return null;
+  const { refreshAt, lostAt } = rule(r.cert);
+  const since = Math.round((today - last) / DAY);
+  if (since < refreshAt - SOON) return null;
+  const lostOn = new Date(last.getTime() + lostAt * DAY);
+  const left = Math.round((lostOn - today) / DAY);
+  return { ...r, since, refreshAt, lostAt, lostOn, left, untilDue: refreshAt - since,
+    phase: since >= refreshAt ? 'due' : 'soon',
+    urg: left <= 0 ? 'lost' : left <= 14 ? 'red' : left <= 30 ? 'amber' : 'green' };
+}
+
+// ---------- Fictional demo data (seeded, relative to today) ----------
+function demoRoster() {
+  let s = 20261224; const rnd = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const pick = a => a[Math.floor(rnd() * a.length)];
+  const first = ['Avery','Jordan','Riley','Casey','Morgan','Taylor','Quinn','Reese','Skyler','Rowan','Emerson','Finley','Harper','Kendall','Logan','Parker','Sage','Blake','Drew','Hayden','Jamie','Kai','Lennon','Marlowe','Oakley','Peyton','Remy','Sloane','Tatum','Wren'];
+  const last = ['Alder','Brook','Calloway','Dunmore','Ellison','Fairbanks','Garrow','Hollis','Ingram','Jessup','Kestrel','Lorne','Merritt','Northcott','Oakes','Pembrook','Quill','Ravenhill','Stroud','Thorne','Underwood','Vance','Whitlock','Yardley'];
+  const leads = ['Dana Whitfield','Marcus Ollen','Priya Sandor','Leo Martell','Nina Castell','Owen Pryce','Grace Tolland','Sam Keswick','Iris Bellamy','Theo Ramsey'];
+  const teams = ['Receiving','Stowing','Picking','Packing','Shipping','Inventory Control'];
+  const certs = ['Forklift','Pallet Jack','Order Picker','Scanner Operations','Packing Station','Dock Safety','Hazmat Handling','Conveyor Control'];
+  const rows = [];
+  for (let i = 0; i < 260; i++) {
+    const id = 'E' + (10100 + i * 7), name = pick(first) + ' ' + pick(last), shift = rnd() < 0.55 ? 'Night' : rnd() < 0.8 ? 'Day' : 'Flex';
+    const lead = pick(leads), team = pick(teams), status = rnd() < 0.93 ? 'Active' : 'On Leave';
+    const n = 1 + Math.floor(rnd() * 3), mine = new Set();
+    while (mine.size < n) mine.add(pick(certs));
+    for (const cert of mine) {
+      const r = rnd(); const lim = rule(cert);
+      const daysAgo = r < 0.72 ? 1 + Math.floor(rnd() * 60) : r < 0.82 ? lim.refreshAt - SOON + Math.floor(rnd() * SOON) : lim.refreshAt + Math.floor(rnd() * (lim.lostAt - lim.refreshAt + 3));
+      const lastUsed = new Date(today.getTime() - daysAgo * DAY);
+      const lastRefresh = new Date(lastUsed.getTime() - (30 + Math.floor(rnd() * 600)) * DAY);
+      rows.push({ id, name, lead, shift, team, cert, status, lastUsed: iso(lastUsed), lastRefresh: iso(lastRefresh) });
+    }
+  }
+  return rows;
+}
+
+// ---------- CSV ----------
+const COLS = ['Employee ID','Name','Team Lead','Shift','Team','Certification','Status','Last Used','Last Refresh'];
+const FIELDS = ['id','name','lead','shift','team','cert','status','lastUsed','lastRefresh'];
+function parseCsv(text) {
+  const out = []; let row = [], f = '', q = false; text = text.replace(/^\uFEFF/, '');
+  for (let i = 0; i < text.length; i++) { const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true; else if (c === ',') { row.push(f); f = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(f); f = ''; if (row.join('') !== '') out.push(row); row = []; }
+    else f += c; }
+  if (f !== '' || row.length) { row.push(f); out.push(row); }
+  return out;
+}
+const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+const toCsv = (head, rows) => [head.map(esc).join(','), ...rows.map(r => r.map(esc).join(','))].join('\n');
+function download(name, text) { try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); } catch { toast('Download is blocked in this preview. Open the file in a browser to download.', null, true); } }
+
+// ---------- State ----------
+const LS = { roster: 'crt.roster', meta: 'crt.meta', status: 'crt.status', shift: 'crt.shift' };
+let roster, meta;
+try { roster = JSON.parse(store.getItem(LS.roster)); meta = JSON.parse(store.getItem(LS.meta)); } catch { roster = null; }
+if (!roster) { roster = demoRoster(); meta = { file: 'Generated demo roster', at: new Date().toISOString() }; }
+let statuses = JSON.parse(store.getItem(LS.status) || '{}');
+const st = { tab: 'due', urg: '', shift: store.getItem(LS.shift) || '', lead: '', team: '', cert: '', status: '', q: '' };
+let selected = new Set(), undoFn = null, toastTimer;
+const $ = id => document.getElementById(id);
+const statusOf = k => statuses[k] || 'not_sent';
+const saveStatuses = () => store.setItem(LS.status, JSON.stringify(statuses));
+
+function toast(text, undo, err) {
+  $('toastT').textContent = text; $('toast').className = 'toast' + (err ? ' err' : ''); $('toast').style.display = 'flex';
+  $('toastUndo').style.display = undo ? '' : 'none'; undoFn = undo; clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').style.display = 'none', 7000);
+}
+$('toastUndo').onclick = () => { undoFn && undoFn(); $('toast').style.display = 'none'; };
+
+function setStatus(keys, s, label) {
+  const prev = Object.fromEntries(keys.map(k => [k, statuses[k]]));
+  keys.forEach(k => { if (s === 'not_sent') delete statuses[k]; else statuses[k] = s; });
+  saveStatuses(); render();
+  toast(label, () => { keys.forEach(k => { if (prev[k]) statuses[k] = prev[k]; else delete statuses[k]; }); saveStatuses(); render(); });
+}
+
+// ---------- Render ----------
+function options(sel, list, allLabel, cur) {
+  sel.innerHTML = `<option value="">${allLabel}</option>` + list.map(v => `<option${v === cur ? ' selected' : ''}>${v}</option>`).join('');
+}
+function compute() {
+  const all = roster.map(enrich).filter(Boolean);
+  const phase = all.filter(r => r.phase === st.tab);
+  const shiftRows = st.shift ? phase.filter(r => r.shift === st.shift) : phase;
+  const q = st.q.trim().toLowerCase();
+  const scoped = shiftRows.filter(r => (!st.lead || r.lead === st.lead) && (!st.team || r.team === st.team) && (!st.cert || r.cert === st.cert)
+    && (!st.status || statusOf(keyOf(r)) === st.status) && (!q || r.id.toLowerCase().includes(q) || r.name.toLowerCase().includes(q)));
+  const shown = (st.tab === 'due' && st.urg ? scoped.filter(r => r.urg === st.urg) : scoped)
+    .sort((a, b) => (st.tab === 'due' ? a.left - b.left : a.untilDue - b.untilDue) || a.name.localeCompare(b.name));
+  return { all, phase, shiftRows, scoped, shown };
+}
+let view;
+function render() {
+  view = compute();
+  const { all, phase, shiftRows, scoped, shown } = view;
+  $('meta').textContent = `Roster: ${meta.file} · ${roster.length} records · Active employees only · today ${fmt.format(today)}`;
+  $('cDue').textContent = all.filter(r => r.phase === 'due').length;
+  $('cSoon').textContent = all.filter(r => r.phase === 'soon').length;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === st.tab));
+  $('tabNote').textContent = st.tab === 'due'
+    ? 'Active employees past the refresher mark: 90 days without using a certification (Hazmat Handling: 80). Send them to a refresher before the certification is lost at 180 days (Hazmat Handling: 90).'
+    : 'Active employees who reach the refresher mark within 14 days. Plan their refresher before they are due.';
+
+  // summary
+  const sum = $('summary'); sum.style.display = st.tab === 'due' ? 'flex' : 'none';
+  if (st.tab === 'due') {
+    const cnt = u => scoped.filter(r => r.urg === u).length;
+    const byS = STATUS_ORDER.map(s => [s, scoped.filter(r => statusOf(keyOf(r)) === s).length]);
+    const done = byS.find(b => b[0] === 'completed')[1], pct = scoped.length ? Math.round(done / scoped.length * 100) : 0;
+    sum.innerHTML = `<div class="tile"><div class="k">Certifications</div><div class="v">${scoped.length}</div><div class="small">${new Set(scoped.map(r => r.id)).size} employees</div></div>`
+      + Object.keys(URG).map(u => `<button class="tile" data-urg="${u}" style="${st.urg === u ? `background:${URG[u][1]};box-shadow:inset 0 -3px 0 ${u === 'lost' ? URG[u][1] : URG[u][0]}` : ''}">
+        <div class="k"><span class="sw" style="background:${u === 'lost' ? URG[u][1] : URG[u][0]}"></span>${URG[u][2]}</div><div class="v">${cnt(u)}</div>
+        <div class="small">${st.urg === u ? 'Showing only these' : 'Select to filter'}</div></button>`).join('')
+      + `<div class="tile" style="flex:2 1 240px;border-right:none"><div class="k">Refresher progress</div><div class="v">${pct}% <span class="small">completed</span></div>
+        <div class="bar">${byS.filter(b => b[0] !== 'not_sent').map(b => `<div style="width:${scoped.length ? b[1] / scoped.length * 100 : 0}%;background:${STATUS_COLOR[b[0]][0]}"></div>`).join('')}</div>
+        <div class="small">${byS.map(b => `${STATUS[b[0]]}: <strong style="color:var(--ink)">${b[1]}</strong>`).join(' · ')}</div></div>`;
+    sum.querySelectorAll('[data-urg]').forEach(b => b.onclick = () => { st.urg = st.urg === b.dataset.urg ? '' : b.dataset.urg; render(); });
+  }
+
+  // shifts
+  const sc = Object.fromEntries(SHIFTS.map(s => [s, phase.filter(r => r.shift === s).length]));
+  $('shifts').innerHTML = `<span class="small" style="margin-right:4px">My shift</span>`
+    + SHIFTS.map(s => `<button class="chip${st.shift === s ? ' on' : ''}" data-shift="${s}">${s} shift (${sc[s]})</button>`).join('')
+    + `<button class="chip${st.shift === '' ? ' on' : ''}" data-shift="">All shifts</button>`;
+  $('shifts').querySelectorAll('[data-shift]').forEach(b => b.onclick = () => { st.shift = b.dataset.shift; st.lead = st.team = ''; store.setItem(LS.shift, st.shift); selected.clear(); render(); });
+
+  const uniq = k => [...new Set(shiftRows.map(r => r[k]))].sort();
+  options($('fLead'), uniq('lead'), 'All team leads', st.lead);
+  options($('fTeam'), uniq('team'), 'All teams', st.team);
+  options($('fCert'), uniq('cert'), 'All certifications', st.cert);
+  $('fStatus').innerHTML = `<option value="">All statuses</option>` + STATUS_ORDER.map(s => `<option value="${s}"${st.status === s ? ' selected' : ''}>${STATUS[s]}</option>`).join('');
+  $('exportBtn').textContent = `Export list (${shown.length})`; $('exportBtn').disabled = !shown.length;
+
+  // bulk
+  const selShown = shown.filter(r => selected.has(keyOf(r)));
+  $('bulk').style.display = selShown.length ? 'flex' : 'none'; $('bulkN').textContent = `${selShown.length} selected`;
+
+  // table
+  if (!shown.length) {
+    $('table').innerHTML = `<div class="empty" style="border-top:1px solid var(--line)"><strong style="color:var(--ink)">No employees match these filters</strong><div>${st.tab === 'due' ? 'Nobody in this view needs a refresher right now.' : 'Nobody in this view reaches the refresher mark in the next 14 days.'}</div></div>`;
+  } else {
+    const allOn = shown.every(r => selected.has(keyOf(r)));
+    $('table').innerHTML = `<div class="tablewrap"><table><thead><tr><th><input type="checkbox" id="selAll" aria-label="Select all shown"${allOn ? ' checked' : ''}></th>
+      <th>${st.tab === 'due' ? 'Days until lost' : 'Due in'}</th><th>Employee</th><th>Certification</th><th>Days without use</th><th>Lost on</th><th>Team lead</th><th>Shift</th><th>Team</th><th>Last refresh</th><th>Refresher status</th></tr></thead><tbody>`
+      + shown.map(r => { const k = keyOf(r), s = statusOf(k), c = STATUS_COLOR[s], u = URG[r.urg], lr = parseDate(r.lastRefresh);
+        return `<tr class="${selected.has(k) ? 'sel' : ''}"><td><input type="checkbox" data-k="${k}" aria-label="Select ${r.name}"${selected.has(k) ? ' checked' : ''}></td>
+        <td>${st.tab === 'due' ? `<span class="flag" style="color:${u[0]};background:${u[1]}">${r.left <= 0 ? 'Lost' : r.left + (r.left === 1 ? ' day' : ' days')}</span>` : `<strong>${r.untilDue} ${r.untilDue === 1 ? 'day' : 'days'}</strong>`}</td>
+        <td><div style="font-weight:600">${r.name}</div><div class="mono small">${r.id}</div></td>
+        <td>${r.cert}${r.refreshAt !== 90 ? `<div class="small">Refresher at ${r.refreshAt} days</div>` : ''}</td>
+        <td class="mono">${r.since} <span class="small">/ ${r.lostAt}</span></td><td>${fmt.format(r.lostOn)}</td><td>${r.lead}</td><td>${r.shift}</td><td>${r.team}</td>
+        <td>${lr ? fmt.format(lr) : '—'}</td>
+        <td><select class="st" data-st="${k}" aria-label="Status for ${r.name}" style="color:${c[0]};background:${c[1]};border:1px solid ${c[2]}">${STATUS_ORDER.map(x => `<option value="${x}"${x === s ? ' selected' : ''}>${STATUS[x]}</option>`).join('')}</select></td></tr>`; }).join('')
+      + `</tbody></table></div>`;
+    $('selAll').onchange = e => { shown.forEach(r => e.target.checked ? selected.add(keyOf(r)) : selected.delete(keyOf(r))); render(); };
+    document.querySelectorAll('[data-k]').forEach(cb => cb.onchange = () => { selected.has(cb.dataset.k) ? selected.delete(cb.dataset.k) : selected.add(cb.dataset.k); render(); });
+    document.querySelectorAll('[data-st]').forEach(sel => sel.onchange = () => { const r = shown.find(x => keyOf(x) === sel.dataset.st); setStatus([sel.dataset.st], sel.value, `${r.name} · ${r.cert} marked ${STATUS[sel.value]}`); });
+  }
+  $('count').textContent = `Showing ${shown.length} of ${phase.length} certifications · ${new Set(shown.map(r => r.id)).size} employees`;
+}
+
+// ---------- Controls ----------
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => { st.tab = t.dataset.tab; st.urg = ''; selected.clear(); render(); });
+[['fLead', 'lead'], ['fTeam', 'team'], ['fCert', 'cert'], ['fStatus', 'status']].forEach(([id, k]) => $(id).onchange = e => { st[k] = e.target.value; selected.clear(); render(); });
+$('fQ').oninput = e => { st.q = e.target.value; render(); };
+$('bulkSt').innerHTML = STATUS_ORDER.map(s => `<option value="${s}"${s === 'sent' ? ' selected' : ''}>${STATUS[s]}</option>`).join('');
+$('bulkApply').onclick = () => { const keys = view.shown.filter(r => selected.has(keyOf(r))).map(keyOf); const s = $('bulkSt').value; selected.clear(); setStatus(keys, s, `${keys.length} marked ${STATUS[s]}`); };
+$('bulkClear').onclick = () => { selected.clear(); render(); };
+$('exportBtn').onclick = () => download(`refresh-${st.tab === 'due' ? 'due-now' : 'coming-up'}-${iso(today)}.csv`,
+  toCsv(['Employee ID', 'Name', 'Certification', 'Days without use', 'Days until lost', 'Lost on', 'Team lead', 'Shift', 'Team', 'Refresher status'],
+    view.shown.map(r => [r.id, r.name, r.cert, r.since, r.left, fmt.format(r.lostOn), r.lead, r.shift, r.team, STATUS[statusOf(keyOf(r))]])));
+$('sampleBtn').onclick = () => download('sample-roster.csv', toCsv(COLS, demoRoster().map(r => FIELDS.map(f => r[f]))));
+$('uploadBtn').onclick = () => $('file').click();
+$('file').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const grid = parseCsv(await f.text()); const head = (grid[0] || []).map(h => h.trim());
+  const idx = COLS.map(c => head.findIndex(h => h.toLowerCase() === c.toLowerCase()));
+  const missing = COLS.filter((c, i) => idx[i] < 0 && c !== 'Last Refresh');
+  if (missing.length) return toast(`${f.name}: missing columns ${missing.join(', ')}`, null, true);
+  const prev = { roster, meta };
+  roster = grid.slice(1).map(r => Object.fromEntries(FIELDS.map((k, i) => [k, idx[i] >= 0 ? (r[idx[i]] || '').trim() : '']))).filter(r => r.id && r.lastUsed);
+  meta = { file: f.name, at: new Date().toISOString() };
+  store.setItem(LS.roster, JSON.stringify(roster)); store.setItem(LS.meta, JSON.stringify(meta)); render();
+  const leave = roster.filter(r => (r.status || '').toLowerCase() !== 'active').length;
+  toast(`Loaded ${f.name}: ${roster.length} records, ${leave} not active and exempt.`, () => { roster = prev.roster; meta = prev.meta; store.setItem(LS.roster, JSON.stringify(roster)); store.setItem(LS.meta, JSON.stringify(meta)); render(); });
+};
+$('resetBtn').onclick = () => { Object.values(LS).forEach(k => store.removeItem(k)); roster = demoRoster(); meta = { file: 'Generated demo roster', at: new Date().toISOString() }; statuses = {}; st.shift = ''; selected.clear(); render(); toast('Demo reset.'); };
+
+// ---------- Team alert ----------
+function buildAlert() {
+  const rows = roster.map(enrich).filter(r => r && r.phase === 'due' && (!st.shift || r.shift === st.shift));
+  const open = rows.filter(r => statusOf(keyOf(r)) !== 'completed');
+  const urgent = open.filter(r => r.left <= URGENT).sort((a, b) => a.left - b.left);
+  const done = rows.length - open.length, pct = rows.length ? (done / rows.length * 100).toFixed(1) : '0.0';
+  const by = {}; urgent.forEach(r => (by[r.lead] = by[r.lead] || []).push(r));
+  const L = ['CERTIFICATION REFRESH ALERT', `Date: ${fmt.format(today)}${st.shift ? `   Scope: ${st.shift} shift` : ''}`, '',
+    `Refresher completion: ${pct}%`, `Needs refresher: ${rows.length} certifications · ${new Set(rows.map(r => r.id)).size} employees · ${open.filter(r => statusOf(keyOf(r)) === 'not_sent').length} not sent yet`,
+    `Already lost: ${open.filter(r => r.left <= 0).length} | 1-14 days: ${open.filter(r => r.left > 0 && r.left <= 14).length} | 15-30 days: ${open.filter(r => r.left > 14 && r.left <= 30).length} | 31+ days: ${open.filter(r => r.left > 30).length}`, ''];
+  if (!urgent.length) L.push('No open items within 14 days of losing a certification.');
+  else { L.push('Urgent (lost or 14 days or less):');
+    Object.entries(by).sort((a, b) => b[1].length - a[1].length).forEach(([lead, list]) => { L.push('', `Team lead: ${lead}`);
+      list.forEach(r => L.push(`    * ${r.name} (${r.id}) [${r.cert}] ${r.left <= 0 ? 'LOST' : `Lost in ${r.left}d`} · No use: ${r.since}d · ${STATUS[statusOf(keyOf(r))]}`)); }); }
+  L.push('', 'Please assign these employees to a refresher and update their status in the tracker.', '@here');
+  return L.join('\n');
+}
+$('alertBtn').onclick = () => { $('alertText').textContent = buildAlert(); $('modal').style.display = 'flex'; };
+$('mClose').onclick = () => $('modal').style.display = 'none';
+$('modal').onclick = e => { if (e.target.id === 'modal') $('modal').style.display = 'none'; };
+$('copyBtn').onclick = async () => { try { await navigator.clipboard.writeText($('alertText').textContent); $('copyBtn').textContent = 'Copied'; setTimeout(() => $('copyBtn').textContent = 'Copy to clipboard', 1500); } catch { toast('Copy failed. Select the text and copy it manually.', null, true); } };
+
+render();
+</script>
+</body>
+</html>
